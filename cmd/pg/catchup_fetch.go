@@ -2,8 +2,10 @@ package pg
 
 import (
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 	"github.com/wal-g/tracelog"
 	"github.com/wal-g/wal-g/internal"
+	conf "github.com/wal-g/wal-g/internal/config"
 	"github.com/wal-g/wal-g/internal/databases/postgres"
 )
 
@@ -24,12 +26,16 @@ var catchupFetchCmd = &cobra.Command{
 
 		storage, err := internal.ConfigureStorage(cmd.Context())
 		tracelog.ErrorLogger.FatalOnError(err)
-		postgres.HandleCatchupFetch(cmd.Context(), storage.RootFolder(), args[0], args[1], useNewUnwrap)
+
+		failOnTarsCheck = failOnTarsCheck || viper.GetBool(conf.FailOnTarsCheckSetting)
+		postgres.HandleCatchupFetch(cmd.Context(), storage.RootFolder(), args[0], args[1], useNewUnwrap, failOnTarsCheck)
 	},
 }
 
 func init() {
 	catchupFetchCmd.Flags().BoolVar(&useNewUnwrap, "use-new-unwrap",
 		false, UseNewUnwrapDescription)
+	catchupFetchCmd.Flags().BoolVar(&failOnTarsCheck, "fail-on-tars-check",
+		false, failOnTarsCheckDescription)
 	Cmd.AddCommand(catchupFetchCmd)
 }

@@ -146,10 +146,11 @@ func (m RegexpRestoreDescMaker) Make(restoreParameters []string, names Databases
 type ExtractProviderDBSpec struct {
 	RestoreParameters []string
 	restoreDescMaker  RestoreDescMaker
+	filesProvider     FilesToExtractProviderImpl
 }
 
-func NewExtractProviderDBSpec(restoreParameters []string) *ExtractProviderDBSpec {
-	return &ExtractProviderDBSpec{restoreParameters, RegexpRestoreDescMaker{}}
+func NewExtractProviderDBSpec(restoreParameters []string, filesProvider FilesToExtractProviderImpl) *ExtractProviderDBSpec {
+	return &ExtractProviderDBSpec{restoreParameters, RegexpRestoreDescMaker{}, filesProvider}
 }
 
 func (p ExtractProviderDBSpec) Get(
@@ -167,5 +168,5 @@ func (p ExtractProviderDBSpec) Get(
 	tracelog.ErrorLogger.FatalOnError(err)
 	desc.FilterFilesToUnwrap(filesToUnwrap)
 
-	return ExtractProviderImpl{}.Get(ctx, backup, filesToUnwrap, skipRedundantTars, dbDataDir, createNewIncrementalFiles)
+	return ExtractProviderImpl{p.filesProvider}.Get(ctx, backup, filesToUnwrap, skipRedundantTars, dbDataDir, createNewIncrementalFiles)
 }

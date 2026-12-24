@@ -50,6 +50,7 @@ const (
 	UseWalDeltaSetting            = "WALG_USE_WAL_DELTA"
 	UseReverseUnpackSetting       = "WALG_USE_REVERSE_UNPACK"
 	SkipRedundantTarsSetting      = "WALG_SKIP_REDUNDANT_TARS"
+	FailOnTarsCheckSetting        = "WALG_FAIL_ON_TARS_CHECK"
 	VerifyPageChecksumsSetting    = "WALG_VERIFY_PAGE_CHECKSUMS"
 	VerifyPageChecksumsRetry      = "WALG_VERIFY_PAGE_CHECKSUMS_RETRY"
 	StoreAllCorruptBlocksSetting  = "WALG_STORE_ALL_CORRUPT_BLOCKS"
@@ -583,6 +584,7 @@ var (
 		FailoverStoragesCheckSize:            true,
 		PgDaemonWALUploadTimeout:             true,
 		DisablePartialRestore:                true,
+		FailOnTarsCheckSetting:               true,
 		ForceWalDetal:                        true,
 		PgAppName:                            true,
 	}

@@ -10,7 +10,8 @@ import (
 )
 
 // HandleCatchupFetch is invoked to perform wal-g catchup-fetch
-func HandleCatchupFetch(ctx context.Context, folder storage.Folder, dbDirectory, backupName string, useNewUnwrap bool) {
+func HandleCatchupFetch(ctx context.Context, folder storage.Folder, dbDirectory, backupName string,
+	useNewUnwrap, failOnTarsCheck bool) {
 	dbDirectory = utility.ResolveSymlink(dbDirectory)
 
 	backup, err := internal.GetBackupByName(ctx, backupName, utility.CatchupPath, folder)
@@ -23,11 +24,13 @@ func HandleCatchupFetch(ctx context.Context, folder storage.Folder, dbDirectory,
 	_, _, err = pgBackup.GetSentinelAndFilesMetadata(ctx)
 	tracelog.ErrorLogger.FatalfOnError("Failed get backup sentinel: %v", err)
 
+	extractProv := ExtractProviderImpl{FilesToExtractProviderImpl{FailOnTarsCheck: failOnTarsCheck}}
+
 	// testing the new unwrap implementation
 	if useNewUnwrap {
-		_, err = pgBackup.unwrapNew(ctx, dbDirectory, filesToUnwrap, true, false, ExtractProviderImpl{})
+		_, err = pgBackup.unwrapNew(ctx, dbDirectory, filesToUnwrap, true, false, extractProv)
 	} else {
-		err = pgBackup.unwrapOld(ctx, dbDirectory, filesToUnwrap, true, ExtractProviderImpl{})
+		err = pgBackup.unwrapOld(ctx, dbDirectory, filesToUnwrap, true, extractProv)
 	}
 
 	tracelog.ErrorLogger.FatalfOnError("Failed unwrap backup: %v", err)

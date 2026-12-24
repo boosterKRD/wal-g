@@ -158,6 +158,11 @@ WAL-G can fetch the backup that has the specific UserData (stored in backup meta
 wal-g backup-fetch /path --target-user-data "{ \"x\": [3], \"y\": 4 }"
 ```
 
+WAL-G can abort the restore with exit code 1 if required data tars are missing in storage, using the `--fail-on-tars-check` flag or `WALG_FAIL_ON_TARS_CHECK` variable. Otherwise, it only logs a warning:
+```bash
+wal-g backup-fetch /path LATEST --fail-on-tars-check
+```
+
 #### Reverse delta unpack
 
 Beta feature: WAL-G can unpack delta backups in reverse order to improve fetch efficiency.
@@ -649,6 +654,12 @@ directory and name of the backup.
 
 ``` bash
 wal-g catchup-fetch /path/to/replica/postgres backup_name
+```
+
+WAL-G can abort `catchup-fetch` with exit code 1 if required data tars are missing in storage, using the `--fail-on-tars-check` flag or `WALG_FAIL_ON_TARS_CHECK` variable. Otherwise, it only logs a warning:
+
+``` bash
+wal-g catchup-fetch /path/to/replica/postgres backup_name --fail-on-tars-check
 ```
 
 
